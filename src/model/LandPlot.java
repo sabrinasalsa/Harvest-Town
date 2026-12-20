@@ -1,15 +1,8 @@
 package model;
 
-<<<<<<< HEAD
-/** Satu petak lahan. Bisa kosong atau berisi satu Tanaman. */
 public class LandPlot {
     private final int x, y;
     private Tanaman crop;      // null = kosong
-=======
-public class LandPlot {
-    private final int x, y;
-    private Tanaman crop;    
->>>>>>> 0fcd646fc9b411756077393e6db1b03abd963e17
 
     public LandPlot(int x, int y) { this.x = x; this.y = y; }
 
