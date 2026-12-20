@@ -6,12 +6,15 @@ import model.Player;
 import javax.swing.*;
 import java.awt.*;
 
-/** Bar status di atas: nama, uang, hari, jam, map, dan indikator Save/Load di kanan. */
 public class StatusPanel extends JPanel {
     private final GameManager gm;
     private final JLabel label = new JLabel();
 
     public StatusPanel(GameManager gm) {
+        this(gm, null);
+    }
+
+    public StatusPanel(GameManager gm, Runnable onExit) {
         this.gm = gm;
         setLayout(new BorderLayout());
         setBackground(new Color(60, 45, 30));
@@ -21,11 +24,27 @@ public class StatusPanel extends JPanel {
         label.setFont(new Font("SansSerif", Font.BOLD, 14));
         add(label, BorderLayout.WEST);
 
+        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightPanel.setOpaque(false);
+
         if (gm.getSaveManager() != null) {
             SaveIndicator indikator = new SaveIndicator();
             indikator.bind(gm.getSaveManager());
-            add(indikator, BorderLayout.EAST);
+            rightPanel.add(indikator);
         }
+
+        if (onExit != null) {
+            JButton exitBtn = new JButton("Exit");
+            exitBtn.setFocusable(false);
+            exitBtn.setBackground(new Color(160, 60, 50));
+            exitBtn.setForeground(Color.WHITE);
+            exitBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
+            exitBtn.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+            exitBtn.addActionListener(e -> onExit.run());
+            rightPanel.add(exitBtn);
+        }
+
+        add(rightPanel, BorderLayout.EAST);
         refresh();
     }
 

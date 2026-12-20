@@ -27,6 +27,11 @@ public class GamePanel extends JPanel implements KeyListener {
     private final GameManager gm;
     private final List<Integer> pressed = new ArrayList<>();   
     private int animTick = 0;   
+    private Runnable onExit;
+
+    public void setOnExit(Runnable onExit) {
+        this.onExit = onExit;
+    }
 
     public GamePanel(GameManager gm) {
         this.gm = gm;
@@ -65,7 +70,6 @@ public class GamePanel extends JPanel implements KeyListener {
 
         boolean ok = gm.getMapManager().changeMap(portal.getTarget(), portal.getTargetX(), portal.getTargetY());
         if (!ok) {
-            // gagal pindah: mundur satu petak
             p.snapTo(p.getTileX() - p.getFacingX(), p.getTileY() - p.getFacingY());
         }
         gm.setMessage(gm.getMapManager().getLastMessage());
@@ -86,6 +90,12 @@ public class GamePanel extends JPanel implements KeyListener {
             case KeyEvent.VK_F5: gm.saveGame(); break;
             case KeyEvent.VK_I: InventoryPanel.showDialog(this, gm); pressed.clear(); break;
             case KeyEvent.VK_Q: QuestPanel.showDialog(this, gm); pressed.clear(); break;
+            case KeyEvent.VK_ESCAPE:
+                if (onExit != null) {
+                    pressed.clear();
+                    onExit.run();
+                }
+                break;
             default: break;
         }
     }
@@ -99,7 +109,7 @@ public class GamePanel extends JPanel implements KeyListener {
             String teks = gm.talkTo(npc);
             Runnable bukaToko = npc.isShopkeeper() ? () -> ShopPanel.showDialog(this, gm) : null;
             DialoguePanel.show(this, npc, teks, bukaToko);
-            pressed.clear();   // key release hilang saat dialog tampil
+            pressed.clear();   
         } else if (gm.getMapManager().getCurrentMap() instanceof model.GameMapVillage
                 && gm.frontX() >= 10 && gm.frontX() <= 12 && gm.frontY() == 3) {
             ShopPanel.showDialog(this, gm);

@@ -18,7 +18,7 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             SaveManager saveManager = new SaveManager();
             JFrame frame = new JFrame("Harvest Town: Tales of the Valley");
-            Runnable[] hentikanThread = {() -> { }};    // diisi saat game mulai
+            Runnable[] hentikanThread = {() -> { }};    
 
             MainMenuPanel menu = new MainMenuPanel(saveManager,
                     gm -> mulaiGame(frame, saveManager, gm, hentikanThread),
@@ -43,7 +43,29 @@ public class Main {
         gm.setSaveManager(sm);
 
         GamePanel gamePanel = new GamePanel(gm);
-        StatusPanel statusPanel = new StatusPanel(gm);
+        Runnable onExitInGame = () -> {
+            String[] options = {"Save & Exit", "Exit", "Cancel"};
+            int choice = JOptionPane.showOptionDialog(
+                    frame,
+                    "Keluar dari game?",
+                    "Exit Game",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    options,
+                    options[0]
+            );
+            if (choice == 0) {
+                gm.saveGame();
+                frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING));
+            } else if (choice == 1) {
+                frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING));
+            } else {
+                gamePanel.requestFocusInWindow();
+            }
+        };
+        gamePanel.setOnExit(onExitInGame);
+        StatusPanel statusPanel = new StatusPanel(gm, onExitInGame);
         ForestPanel forestPanel = new ForestPanel(gm);
         FarmingPanel farmingPanel = new FarmingPanel(gm, gamePanel);
 
