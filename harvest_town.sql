@@ -1,8 +1,3 @@
--- =====================================================
--- Harvest Town: Tales of the Valley
--- Database: harvest_town (11 tabel)
--- Pemilik: Anggota 3 (Whispering Forest)
--- =====================================================
 
 DROP DATABASE IF EXISTS harvest_town;
 CREATE DATABASE harvest_town CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -62,34 +57,7 @@ CREATE TABLE inventory (
     FOREIGN KEY (item_id)   REFERENCES items(id)
 ) ENGINE=InnoDB;
 
--- 6. npcs: Clara (Farm), Oliver (Village), Rowan (Forest)
-CREATE TABLE npcs (
-    id       INT AUTO_INCREMENT PRIMARY KEY,
-    name     VARCHAR(30) NOT NULL UNIQUE,
-    npc_type VARCHAR(20) NOT NULL,       -- FARMER / SHOPKEEPER / FOREST
-    map_id   INT NOT NULL,
-    tile_x   INT NOT NULL,
-    tile_y   INT NOT NULL,
-    dialogue VARCHAR(255) NOT NULL,
-    FOREIGN KEY (map_id) REFERENCES game_maps(id)
-) ENGINE=InnoDB;
-
--- 7. quests: master data quest
-CREATE TABLE quests (
-    id               INT AUTO_INCREMENT PRIMARY KEY,
-    npc_id           INT NOT NULL,
-    title            VARCHAR(60) NOT NULL,
-    description      VARCHAR(255),
-    required_item_id INT NOT NULL,
-    required_amount  INT NOT NULL,
-    reward_money     INT NOT NULL DEFAULT 0,
-    unlock_map_id    INT NULL,           -- map yang terbuka setelah quest selesai
-    FOREIGN KEY (npc_id)           REFERENCES npcs(id),
-    FOREIGN KEY (required_item_id) REFERENCES items(id),
-    FOREIGN KEY (unlock_map_id)    REFERENCES game_maps(id)
-) ENGINE=InnoDB;
-
--- 8. player_quests: status quest tiap pemain
+-- 6. player_quests: status quest tiap pemain
 CREATE TABLE player_quests (
     id        INT AUTO_INCREMENT PRIMARY KEY,
     player_id INT NOT NULL,
@@ -97,11 +65,10 @@ CREATE TABLE player_quests (
     status    ENUM('AVAILABLE','ACTIVE','COMPLETED') NOT NULL DEFAULT 'AVAILABLE',
     progress  INT NOT NULL DEFAULT 0,
     UNIQUE (player_id, quest_id),
-    FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE,
-    FOREIGN KEY (quest_id)  REFERENCES quests(id)
+    FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 9. land_plots: petak lahan milik pemain (Anggota 1)
+-- 7. land_plots: petak lahan milik pemain
 CREATE TABLE land_plots (
     id        INT AUTO_INCREMENT PRIMARY KEY,
     player_id INT NOT NULL,
@@ -111,7 +78,7 @@ CREATE TABLE land_plots (
     FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 10. planted_crops: tanaman yang sedang tumbuh di petak (Anggota 1)
+-- 8. planted_crops: tanaman yang sedang tumbuh di petak 
 CREATE TABLE planted_crops (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     plot_id     INT NOT NULL UNIQUE,     -- 1 petak = 1 tanaman
@@ -123,7 +90,7 @@ CREATE TABLE planted_crops (
     FOREIGN KEY (plot_id) REFERENCES land_plots(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 11. transactions: riwayat jual/beli (Anggota 2)
+-- 9. transactions: riwayat jual/beli 
 CREATE TABLE transactions (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     player_id   INT NOT NULL,
@@ -137,9 +104,6 @@ CREATE TABLE transactions (
     FOREIGN KEY (item_id)   REFERENCES items(id)
 ) ENGINE=InnoDB;
 
--- =====================================================
--- SEED DATA
--- =====================================================
 
 INSERT INTO game_maps (id, name, description, unlocked_by_default) VALUES
 (1, 'Farm',    'Ladang tempat bertani',            TRUE),
@@ -155,17 +119,3 @@ INSERT INTO items (id, name, item_type, buy_price, sell_price) VALUES
 (6, 'Tomat',        'CROP',      0, 50),
 (7, 'Kayu',         'RESOURCE',  0, 15),
 (8, 'Bunga',        'RESOURCE',  0, 20);
-
-INSERT INTO npcs (id, name, npc_type, map_id, tile_x, tile_y, dialogue) VALUES
-(1, 'Clara',  'FARMER',     1, 8,  4, 'Halo! Tanamanku butuh bantuan, bisa panenkan tomat?'),
-(2, 'Oliver', 'SHOPKEEPER', 2, 6,  3, 'Selamat datang di toko! Bawakan aku padi, nanti kubuka jalan ke hutan.'),
-(3, 'Rowan',  'FOREST',     3, 10, 7, 'Hutan ini berbisik... kumpulkan kayu untukku.');
-
-INSERT INTO quests (id, npc_id, title, description, required_item_id, required_amount, reward_money, unlock_map_id) VALUES
-(1, 1, 'Panen Tomat',     'Kumpulkan 3 Tomat untuk Clara.',            6, 3, 60,  2),
-(2, 2, 'Kunci Hutan',     'Bawakan 5 Padi untuk membuka Whispering Forest.', 4, 5, 50, 3),
-(3, 3, 'Kayu untuk Rowan','Kumpulkan 5 Kayu di hutan.',                7, 5, 80,  NULL),
-(4, 1, 'Panen Jagung',    'Kumpulkan 4 Jagung untuk Clara.',           5, 4, 70,  NULL);
-
--- Contoh pemain uji (opsional, hapus bila tidak perlu)
--- INSERT INTO players (name) VALUES ('Tester');
