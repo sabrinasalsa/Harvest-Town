@@ -1,8 +1,6 @@
 package model;
 
 import java.util.List;
-
-/** Pembungkus data lahan milik satu pemain, dipakai LandPlotDAO. */
 public class FarmSave {
     private final int playerId;
     private final List<LandPlot> plots;

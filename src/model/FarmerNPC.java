@@ -2,7 +2,6 @@ package model;
 
 import controller.QuestManager;
 
-/** Clara, petani di Farm. Memberi quest tomat (quest id 1). */
 public class FarmerNPC extends NPC {
     private static final int QUEST_ID = 1;
     private static final int JUMLAH = 3;
@@ -15,7 +14,6 @@ public class FarmerNPC extends NPC {
         this.questManager = qm;
     }
 
-    /** POLIMORFISME: tiap NPC punya interact() sendiri. */
     @Override
     public String interact(Player p) {
         QuestStatus st = questManager.getStatus(QUEST_ID);
