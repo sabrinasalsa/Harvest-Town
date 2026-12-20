@@ -12,7 +12,6 @@ import model.TreeResource;
 import javax.swing.*;
 import java.awt.*;
 
-/** Strip info hutan: jumlah pohon/bunga siap, kayu di tas, progres quest Rowan. */
 public class ForestPanel extends JPanel {
     private static final int QUEST_ROWAN = 3;
 

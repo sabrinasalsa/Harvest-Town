@@ -21,16 +21,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Panel utama game: menggambar peta, tanaman, NPC, pemain, dan menangani keyboard.
- * WASD / panah = jalan, E = aksi, 1/2/3 = pilih benih, N = hari berikutnya.
- */
 public class GamePanel extends JPanel implements KeyListener {
     private static final int T = GameMap.TILE;
 
     private final GameManager gm;
-    private final List<Integer> pressed = new ArrayList<>();   // tombol yang sedang ditahan
-    private int animTick = 0;   // penghitung untuk animasi jalan
+    private final List<Integer> pressed = new ArrayList<>();   
+    private int animTick = 0;   
 
     public GamePanel(GameManager gm) {
         this.gm = gm;
@@ -39,8 +35,6 @@ public class GamePanel extends JPanel implements KeyListener {
         setFocusable(true);
         addKeyListener(this);
     }
-
-    // ===================== UPDATE (dipanggil game loop di EDT) =====================
 
     public void update() {
         animTick++;
@@ -64,7 +58,6 @@ public class GamePanel extends JPanel implements KeyListener {
 
     private boolean isDown(int k1, int k2) { return pressed.contains(k1) || pressed.contains(k2); }
 
-    /** Dicek saat pemain selesai melangkah: apakah menginjak portal? */
     private void saatSampai(Player p) {
         GameMap map = gm.getMapManager().getCurrentMap();
         Portal portal = map.getPortalAt(p.getTileX(), p.getTileY());
@@ -78,12 +71,10 @@ public class GamePanel extends JPanel implements KeyListener {
         gm.setMessage(gm.getMapManager().getLastMessage());
     }
 
-    // ===================== KEYBOARD =====================
-
     @Override
     public void keyPressed(KeyEvent e) {
         int k = e.getKeyCode();
-        if (pressed.contains(k)) return;   // abaikan auto-repeat
+        if (pressed.contains(k)) return; 
         pressed.add(k);
 
         switch (k) {
@@ -118,9 +109,6 @@ public class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    // ===================== GAMBAR =====================
-
-    /** Benda yang digambar dari belakang ke depan menurut posisi kakinya (agar ada kesan kedalaman). */
     private static class Ent {
         final int sortY;
         final Runnable draw;
@@ -137,12 +125,10 @@ public class GamePanel extends JPanel implements KeyListener {
         GameMap map = gm.getMapManager().getCurrentMap();
         List<LandPlot> lahan = map instanceof GameMapFarm ? gm.getFarming().snapshot() : new ArrayList<>();
 
-        // lapisan tanah (paling bawah)
         gambarTile(g, map);
         gambarTanahBasah(g, lahan);
         gambarSorotan(g);
 
-        // semua benda berdiri: bangunan, pohon, tanaman, NPC, pemain (urut dari belakang)
         List<Ent> benda = new ArrayList<>();
         for (Decor d : map.getDecors())      benda.add(new Ent(d.getSortY(), () -> gambarDecor(g, d)));
         for (Resource r : map.getResources()) benda.add(new Ent((r.getTileY() + 1) * T, () -> gambarResource(g, r)));
@@ -155,7 +141,6 @@ public class GamePanel extends JPanel implements KeyListener {
         benda.sort(Comparator.comparingInt(e -> e.sortY));
         for (Ent e : benda) e.draw.run();
 
-        // suasana map (mis. hutan lebih teduh)
         Color suasana = map.getAmbientColor();
         if (suasana != null) {
             g.setColor(suasana);
@@ -181,7 +166,7 @@ public class GamePanel extends JPanel implements KeyListener {
                 }
                 if (img != null) {
                     g.drawImage(img, x * T, y * T, T, T, null);
-                } else {                                   // tanpa gambar: kotak warna
+                } else {                                   
                     g.setColor(map.getTileColor(type));
                     g.fillRect(x * T, y * T, T, T);
                     g.setColor(new Color(0, 0, 0, 25));
@@ -191,7 +176,6 @@ public class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    /** Tanah yang tanamannya sudah disiram tampil basah. */
     private void gambarTanahBasah(Graphics2D g, List<LandPlot> lahan) {
         for (LandPlot p : lahan) {
             if (p.isEmpty() || !p.getCrop().isWatered()) continue;
@@ -205,14 +189,13 @@ public class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    /** Gambar ditaruh di tengah-bawah areanya, ukuran asli gambar. */
     private void gambarDecor(Graphics2D g, Decor d) {
         BufferedImage img = Assets.get(d.getSprite());
         int tengah = (int) ((d.getFx() + d.getFw() / 2.0) * T);
         int bawah = (d.getFy() + d.getFh()) * T;
         if (img != null) {
             g.drawImage(img, tengah - img.getWidth() / 2, bawah - img.getHeight(), null);
-        } else if (d.isBlocking()) {                       // tanpa gambar: tandai area dengan kotak hijau gelap
+        } else if (d.isBlocking()) {                       
             g.setColor(d.getColor());
             g.fillRect(d.getFx() * T + 4, d.getFy() * T + 4, d.getFw() * T - 8, d.getFh() * T - 8);
         }
@@ -228,7 +211,7 @@ public class GamePanel extends JPanel implements KeyListener {
         int size = stage == 0 ? 10 : stage == 1 ? 22 : 34;
         g.setColor(t.getColor());
         g.fillOval(x + (T - size) / 2, y + (T - size) / 2, size, size);
-        if (stage == 2) {                                  // tanda siap panen
+        if (stage == 2) {                                  
             g.setColor(Color.WHITE);
             g.setStroke(new BasicStroke(2f));
             g.drawOval(x + (T - size) / 2, y + (T - size) / 2, size, size);
@@ -249,10 +232,9 @@ public class GamePanel extends JPanel implements KeyListener {
         g.drawString(n.getName(), x + 6, y - 2);
     }
 
-    /** Pohon dan bunga di hutan; saat habis pohon jadi tunggul, bunga hilang sementara. */
     private void gambarResource(Graphics2D g, Resource r) {
         String nama = r.isAvailable() ? r.getSpriteName() : r.getDepletedSpriteName();
-        if (nama == null) return;                          // habis dan tanpa gambar: kosong
+        if (nama == null) return;                          
         BufferedImage img = Assets.get(nama);
         int tengah = r.getTileX() * T + T / 2;
         int bawah = (r.getTileY() + 1) * T;
@@ -264,7 +246,6 @@ public class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    /** Kotak hijau di petak depan pemain (target aksi). */
     private void gambarSorotan(Graphics2D g) {
         Player p = gm.getPlayer();
         if (p.isMoving()) return;
@@ -280,9 +261,7 @@ public class GamePanel extends JPanel implements KeyListener {
         Player p = gm.getPlayer();
         int x = (int) p.getRenderX(), y = (int) p.getRenderY();
 
-        // arah hadap -> nama sprite (down/up/left/right), 4 frame jalan
-        String arah = p.getFacingY() > 0 ? "down" : p.getFacingY() < 0 ? "up"
-                    : p.getFacingX() < 0 ? "left" : "right";
+        String arah = p.getFacingY() > 0 ? "down" : p.getFacingY() < 0 ? "up" : p.getFacingX() < 0 ? "left" : "right";
         int frame = p.isMoving() ? (animTick / 4) % 4 : 0;
         BufferedImage img = Assets.get("player_" + arah + "_" + frame);
         if (img == null) img = Assets.get("player");
@@ -290,7 +269,7 @@ public class GamePanel extends JPanel implements KeyListener {
 
         g.setColor(new Color(255, 140, 40));
         g.fillOval(x + 6, y + 4, T - 12, T - 8);
-        g.setColor(Color.WHITE);                       // titik arah hadap
+        g.setColor(Color.WHITE);                       
         g.fillOval(x + T / 2 - 4 + p.getFacingX() * 12, y + T / 2 - 4 + p.getFacingY() * 12, 8, 8);
     }
 
